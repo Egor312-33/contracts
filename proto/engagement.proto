@@ -3,33 +3,119 @@ syntax = "proto3";
 package engagement.v1;
 
 service EngagementService {
-    // Рейтинг (оценки 1-5) и лайки — независимые данные: два RPC.
-    // Чтение напрямую, запись через RMQ (продакшен-паттерн «больших сайтов»).
-    rpc GetPhotoRating (GetPhotoRatingRequest) returns (GetPhotoRatingResponse);
-    rpc GetPhotoLikes (GetPhotoLikesRequest) returns (GetPhotoLikesResponse);
+    // Чтение: один объект
+    rpc GetVotes (GetVotesRequest) returns (GetVotesResponse);
+    rpc GetRating (GetRatingRequest) returns (GetRatingResponse);
+
+    // Запись: задаём желаемое состояние, повтор запроса безопасен
+    rpc SetVote (SetVoteRequest) returns (SetVoteResponse);
+    rpc RemoveVote (RemoveVoteRequest) returns (RemoveVoteResponse);
+    rpc SetRating (SetRatingRequest) returns (SetRatingResponse);
+    rpc RemoveRating (RemoveRatingRequest) returns (RemoveRatingResponse);
 }
 
-message GetPhotoRatingRequest {
-    // Полиморфный таргет: 'photo' сейчас, далее 'epoch_photo', 'squad_photo' и т.д. (CMS)
-    string target_type = 1;
-    int64 target_id = 2;
-    // Пустая строка = анонимный запрос (my_rating не заполняется)
-    string user_id = 3;
+// ---------- Общие типы ----------
+
+enum TargetType {
+    TARGET_TYPE_UNSPECIFIED = 0;
+    TARGET_TYPE_ARTICLE = 1;
+    TARGET_TYPE_VIDEO = 2;
+    TARGET_TYPE_CMS_STREAMER_PHOTO = 3;
+    TARGET_TYPE_CMS_EPOCH_PHOTO = 4;
+    TARGET_TYPE_CMS_SQUAD_PHOTO = 5;
+    TARGET_TYPE_STREAMER_PROFILE = 6;
+    TARGET_TYPE_COMMENT = 7;
 }
 
-message GetPhotoRatingResponse {
-    int64 rating_count = 1;
-    double rating_avg = 2;
-    optional int32 my_rating = 3;
+enum VoteType {
+    VOTE_TYPE_UNSPECIFIED = 0;
+    VOTE_TYPE_LIKE = 1;
+    VOTE_TYPE_DISLIKE = 2;
 }
 
-message GetPhotoLikesRequest {
-    string target_type = 1;
-    int64 target_id = 2;
-    string user_id = 3;
+enum RatingType {
+    RATING_TYPE_UNSPECIFIED = 0;
+    RATING_TYPE_POOR = 1;
+    RATING_TYPE_NORMAL = 2;
+    RATING_TYPE_GOOD = 3;
+    RATING_TYPE_EXCELLENT = 4;
 }
 
-message GetPhotoLikesResponse {
+message Target {
+    TargetType type = 1;
+    string id = 2;
+}
+
+message VotesSummary {
     int64 likes_count = 1;
-    bool my_liked = 2;
+    int64 dislikes_count = 2;
+    optional VoteType my_vote = 3; // нет = не голосовал
+}
+
+message RatingSummary {
+    int64 poor_count = 1;
+    int64 normal_count = 2;
+    int64 good_count = 3;
+    int64 excellent_count = 4;
+    optional RatingType my_rating = 5; // нет = не оценивал
+}
+
+// ---------- Голоса ----------
+
+message GetVotesRequest {
+    Target target = 1;
+    optional string user_id = 2; // нет = гость
+}
+
+message GetVotesResponse {
+    VotesSummary votes = 1;
+}
+
+message SetVoteRequest {
+    Target target = 1;
+    string user_id = 2;
+    VoteType vote = 3;
+}
+
+message SetVoteResponse {
+    VotesSummary votes = 1;
+}
+
+message RemoveVoteRequest {
+    Target target = 1;
+    string user_id = 2;
+}
+
+message RemoveVoteResponse {
+    VotesSummary votes = 1;
+}
+
+// ---------- Оценки ----------
+
+message GetRatingRequest {
+    Target target = 1;
+    optional string user_id = 2; // нет = гость
+}
+
+message GetRatingResponse {
+    RatingSummary rating = 1;
+}
+
+message SetRatingRequest {
+    Target target = 1;
+    string user_id = 2;
+    RatingType rating = 3;
+}
+
+message SetRatingResponse {
+    RatingSummary rating = 1;
+}
+
+message RemoveRatingRequest {
+    Target target = 1;
+    string user_id = 2;
+}
+
+message RemoveRatingResponse {
+    RatingSummary rating = 1;
 }

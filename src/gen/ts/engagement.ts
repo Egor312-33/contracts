@@ -10,78 +10,254 @@ import { Observable } from "rxjs";
 
 export const protobufPackage = "engagement.v1";
 
-export interface GetPhotoRatingRequest {
-  /** Полиморфный таргет: 'photo' сейчас, далее 'epoch_photo', 'squad_photo' и т.д. (CMS) */
-  targetType: string;
-  targetId: number;
-  /** Пустая строка = анонимный запрос (my_rating не заполняется) */
-  userId: string;
+export const TargetType = {
+  TARGET_TYPE_UNSPECIFIED: "TARGET_TYPE_UNSPECIFIED",
+  TARGET_TYPE_ARTICLE: "TARGET_TYPE_ARTICLE",
+  TARGET_TYPE_VIDEO: "TARGET_TYPE_VIDEO",
+  TARGET_TYPE_CMS_STREAMER_PHOTO: "TARGET_TYPE_CMS_STREAMER_PHOTO",
+  TARGET_TYPE_CMS_EPOCH_PHOTO: "TARGET_TYPE_CMS_EPOCH_PHOTO",
+  TARGET_TYPE_CMS_SQUAD_PHOTO: "TARGET_TYPE_CMS_SQUAD_PHOTO",
+  TARGET_TYPE_STREAMER_PROFILE: "TARGET_TYPE_STREAMER_PROFILE",
+  TARGET_TYPE_COMMENT: "TARGET_TYPE_COMMENT",
+  UNRECOGNIZED: "UNRECOGNIZED",
+} as const;
+
+export type TargetType = typeof TargetType[keyof typeof TargetType];
+
+export namespace TargetType {
+  export type TARGET_TYPE_UNSPECIFIED = typeof TargetType.TARGET_TYPE_UNSPECIFIED;
+  export type TARGET_TYPE_ARTICLE = typeof TargetType.TARGET_TYPE_ARTICLE;
+  export type TARGET_TYPE_VIDEO = typeof TargetType.TARGET_TYPE_VIDEO;
+  export type TARGET_TYPE_CMS_STREAMER_PHOTO = typeof TargetType.TARGET_TYPE_CMS_STREAMER_PHOTO;
+  export type TARGET_TYPE_CMS_EPOCH_PHOTO = typeof TargetType.TARGET_TYPE_CMS_EPOCH_PHOTO;
+  export type TARGET_TYPE_CMS_SQUAD_PHOTO = typeof TargetType.TARGET_TYPE_CMS_SQUAD_PHOTO;
+  export type TARGET_TYPE_STREAMER_PROFILE = typeof TargetType.TARGET_TYPE_STREAMER_PROFILE;
+  export type TARGET_TYPE_COMMENT = typeof TargetType.TARGET_TYPE_COMMENT;
+  export type UNRECOGNIZED = typeof TargetType.UNRECOGNIZED;
 }
 
-export interface GetPhotoRatingResponse {
-  ratingCount: number;
-  ratingAvg: number;
-  myRating?: number | undefined;
+export const VoteType = {
+  VOTE_TYPE_UNSPECIFIED: "VOTE_TYPE_UNSPECIFIED",
+  VOTE_TYPE_LIKE: "VOTE_TYPE_LIKE",
+  VOTE_TYPE_DISLIKE: "VOTE_TYPE_DISLIKE",
+  UNRECOGNIZED: "UNRECOGNIZED",
+} as const;
+
+export type VoteType = typeof VoteType[keyof typeof VoteType];
+
+export namespace VoteType {
+  export type VOTE_TYPE_UNSPECIFIED = typeof VoteType.VOTE_TYPE_UNSPECIFIED;
+  export type VOTE_TYPE_LIKE = typeof VoteType.VOTE_TYPE_LIKE;
+  export type VOTE_TYPE_DISLIKE = typeof VoteType.VOTE_TYPE_DISLIKE;
+  export type UNRECOGNIZED = typeof VoteType.UNRECOGNIZED;
 }
 
-export interface GetPhotoLikesRequest {
-  targetType: string;
-  targetId: number;
-  userId: string;
+export const RatingType = {
+  RATING_TYPE_UNSPECIFIED: "RATING_TYPE_UNSPECIFIED",
+  RATING_TYPE_POOR: "RATING_TYPE_POOR",
+  RATING_TYPE_NORMAL: "RATING_TYPE_NORMAL",
+  RATING_TYPE_GOOD: "RATING_TYPE_GOOD",
+  RATING_TYPE_EXCELLENT: "RATING_TYPE_EXCELLENT",
+  UNRECOGNIZED: "UNRECOGNIZED",
+} as const;
+
+export type RatingType = typeof RatingType[keyof typeof RatingType];
+
+export namespace RatingType {
+  export type RATING_TYPE_UNSPECIFIED = typeof RatingType.RATING_TYPE_UNSPECIFIED;
+  export type RATING_TYPE_POOR = typeof RatingType.RATING_TYPE_POOR;
+  export type RATING_TYPE_NORMAL = typeof RatingType.RATING_TYPE_NORMAL;
+  export type RATING_TYPE_GOOD = typeof RatingType.RATING_TYPE_GOOD;
+  export type RATING_TYPE_EXCELLENT = typeof RatingType.RATING_TYPE_EXCELLENT;
+  export type UNRECOGNIZED = typeof RatingType.UNRECOGNIZED;
 }
 
-export interface GetPhotoLikesResponse {
+export interface Target {
+  type: TargetType;
+  id: string;
+}
+
+export interface VotesSummary {
   likesCount: number;
-  myLiked: boolean;
+  dislikesCount: number;
+  /** нет = не голосовал */
+  myVote?: VoteType | undefined;
+}
+
+export interface RatingSummary {
+  poorCount: number;
+  normalCount: number;
+  goodCount: number;
+  excellentCount: number;
+  /** нет = не оценивал */
+  myRating?: RatingType | undefined;
+}
+
+export interface GetVotesRequest {
+  target:
+    | Target
+    | undefined;
+  /** нет = гость */
+  userId?: string | undefined;
+}
+
+export interface GetVotesResponse {
+  votes: VotesSummary | undefined;
+}
+
+export interface SetVoteRequest {
+  target: Target | undefined;
+  userId: string;
+  vote: VoteType;
+}
+
+export interface SetVoteResponse {
+  votes: VotesSummary | undefined;
+}
+
+export interface RemoveVoteRequest {
+  target: Target | undefined;
+  userId: string;
+}
+
+export interface RemoveVoteResponse {
+  votes: VotesSummary | undefined;
+}
+
+export interface GetRatingRequest {
+  target:
+    | Target
+    | undefined;
+  /** нет = гость */
+  userId?: string | undefined;
+}
+
+export interface GetRatingResponse {
+  rating: RatingSummary | undefined;
+}
+
+export interface SetRatingRequest {
+  target: Target | undefined;
+  userId: string;
+  rating: RatingType;
+}
+
+export interface SetRatingResponse {
+  rating: RatingSummary | undefined;
+}
+
+export interface RemoveRatingRequest {
+  target: Target | undefined;
+  userId: string;
+}
+
+export interface RemoveRatingResponse {
+  rating: RatingSummary | undefined;
 }
 
 export const ENGAGEMENT_V1_PACKAGE_NAME = "engagement.v1";
 
-export const GetPhotoRatingRequest: MessageFns<GetPhotoRatingRequest, "engagement.v1.GetPhotoRatingRequest"> = {
-  $type: "engagement.v1.GetPhotoRatingRequest" as const,
+export const Target: MessageFns<Target, "engagement.v1.Target"> = { $type: "engagement.v1.Target" as const };
+
+export const VotesSummary: MessageFns<VotesSummary, "engagement.v1.VotesSummary"> = {
+  $type: "engagement.v1.VotesSummary" as const,
 };
 
-export const GetPhotoRatingResponse: MessageFns<GetPhotoRatingResponse, "engagement.v1.GetPhotoRatingResponse"> = {
-  $type: "engagement.v1.GetPhotoRatingResponse" as const,
+export const RatingSummary: MessageFns<RatingSummary, "engagement.v1.RatingSummary"> = {
+  $type: "engagement.v1.RatingSummary" as const,
 };
 
-export const GetPhotoLikesRequest: MessageFns<GetPhotoLikesRequest, "engagement.v1.GetPhotoLikesRequest"> = {
-  $type: "engagement.v1.GetPhotoLikesRequest" as const,
+export const GetVotesRequest: MessageFns<GetVotesRequest, "engagement.v1.GetVotesRequest"> = {
+  $type: "engagement.v1.GetVotesRequest" as const,
 };
 
-export const GetPhotoLikesResponse: MessageFns<GetPhotoLikesResponse, "engagement.v1.GetPhotoLikesResponse"> = {
-  $type: "engagement.v1.GetPhotoLikesResponse" as const,
+export const GetVotesResponse: MessageFns<GetVotesResponse, "engagement.v1.GetVotesResponse"> = {
+  $type: "engagement.v1.GetVotesResponse" as const,
+};
+
+export const SetVoteRequest: MessageFns<SetVoteRequest, "engagement.v1.SetVoteRequest"> = {
+  $type: "engagement.v1.SetVoteRequest" as const,
+};
+
+export const SetVoteResponse: MessageFns<SetVoteResponse, "engagement.v1.SetVoteResponse"> = {
+  $type: "engagement.v1.SetVoteResponse" as const,
+};
+
+export const RemoveVoteRequest: MessageFns<RemoveVoteRequest, "engagement.v1.RemoveVoteRequest"> = {
+  $type: "engagement.v1.RemoveVoteRequest" as const,
+};
+
+export const RemoveVoteResponse: MessageFns<RemoveVoteResponse, "engagement.v1.RemoveVoteResponse"> = {
+  $type: "engagement.v1.RemoveVoteResponse" as const,
+};
+
+export const GetRatingRequest: MessageFns<GetRatingRequest, "engagement.v1.GetRatingRequest"> = {
+  $type: "engagement.v1.GetRatingRequest" as const,
+};
+
+export const GetRatingResponse: MessageFns<GetRatingResponse, "engagement.v1.GetRatingResponse"> = {
+  $type: "engagement.v1.GetRatingResponse" as const,
+};
+
+export const SetRatingRequest: MessageFns<SetRatingRequest, "engagement.v1.SetRatingRequest"> = {
+  $type: "engagement.v1.SetRatingRequest" as const,
+};
+
+export const SetRatingResponse: MessageFns<SetRatingResponse, "engagement.v1.SetRatingResponse"> = {
+  $type: "engagement.v1.SetRatingResponse" as const,
+};
+
+export const RemoveRatingRequest: MessageFns<RemoveRatingRequest, "engagement.v1.RemoveRatingRequest"> = {
+  $type: "engagement.v1.RemoveRatingRequest" as const,
+};
+
+export const RemoveRatingResponse: MessageFns<RemoveRatingResponse, "engagement.v1.RemoveRatingResponse"> = {
+  $type: "engagement.v1.RemoveRatingResponse" as const,
 };
 
 export interface EngagementServiceClient {
-  /**
-   * Рейтинг (оценки 1-5) и лайки — независимые данные: два RPC.
-   * Чтение напрямую, запись через RMQ (продакшен-паттерн «больших сайтов»).
-   */
+  /** Чтение: один объект */
 
-  getPhotoRating(request: GetPhotoRatingRequest): Observable<GetPhotoRatingResponse>;
+  getVotes(request: GetVotesRequest): Observable<GetVotesResponse>;
 
-  getPhotoLikes(request: GetPhotoLikesRequest): Observable<GetPhotoLikesResponse>;
+  getRating(request: GetRatingRequest): Observable<GetRatingResponse>;
+
+  /** Запись: задаём желаемое состояние, повтор запроса безопасен */
+
+  setVote(request: SetVoteRequest): Observable<SetVoteResponse>;
+
+  removeVote(request: RemoveVoteRequest): Observable<RemoveVoteResponse>;
+
+  setRating(request: SetRatingRequest): Observable<SetRatingResponse>;
+
+  removeRating(request: RemoveRatingRequest): Observable<RemoveRatingResponse>;
 }
 
 export interface EngagementServiceController {
-  /**
-   * Рейтинг (оценки 1-5) и лайки — независимые данные: два RPC.
-   * Чтение напрямую, запись через RMQ (продакшен-паттерн «больших сайтов»).
-   */
+  /** Чтение: один объект */
 
-  getPhotoRating(
-    request: GetPhotoRatingRequest,
-  ): Promise<GetPhotoRatingResponse> | Observable<GetPhotoRatingResponse> | GetPhotoRatingResponse;
+  getVotes(request: GetVotesRequest): Promise<GetVotesResponse> | Observable<GetVotesResponse> | GetVotesResponse;
 
-  getPhotoLikes(
-    request: GetPhotoLikesRequest,
-  ): Promise<GetPhotoLikesResponse> | Observable<GetPhotoLikesResponse> | GetPhotoLikesResponse;
+  getRating(request: GetRatingRequest): Promise<GetRatingResponse> | Observable<GetRatingResponse> | GetRatingResponse;
+
+  /** Запись: задаём желаемое состояние, повтор запроса безопасен */
+
+  setVote(request: SetVoteRequest): Promise<SetVoteResponse> | Observable<SetVoteResponse> | SetVoteResponse;
+
+  removeVote(
+    request: RemoveVoteRequest,
+  ): Promise<RemoveVoteResponse> | Observable<RemoveVoteResponse> | RemoveVoteResponse;
+
+  setRating(request: SetRatingRequest): Promise<SetRatingResponse> | Observable<SetRatingResponse> | SetRatingResponse;
+
+  removeRating(
+    request: RemoveRatingRequest,
+  ): Promise<RemoveRatingResponse> | Observable<RemoveRatingResponse> | RemoveRatingResponse;
 }
 
 export function EngagementServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["getPhotoRating", "getPhotoLikes"];
+    const grpcMethods: string[] = ["getVotes", "getRating", "setVote", "removeVote", "setRating", "removeRating"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("EngagementService", method)(constructor.prototype[method], method, descriptor);

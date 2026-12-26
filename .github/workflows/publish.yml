@@ -26,34 +26,13 @@ jobs:
             - name: Install deps
               run: yarn install --frozen-lockfile
 
+            - name: Generate TS Protobuf
+              run: mkdir -p src/gen/ts && yarn run generate
+
             - name: Build
               run: yarn run build
-
-            - name: Create gen directory
-              run: mkdir -p src/gen/ts
-
-            - name: Generate TS Protobuf
-              run: yarn run generate
 
             - name: Publish package
               run: npm publish
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-    publish-crate:
-        name: Publish Crate Job
-        runs-on: ubuntu-latest
-
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v4
-
-            - name: Install protoc
-              run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
-
-            - name: Setup Rust
-              uses: dtolnay/rust-toolchain@stable
-
-            - name: Publish crate
-              run: cargo publish
-              env:
-                  CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
