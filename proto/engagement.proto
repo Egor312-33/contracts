@@ -3,18 +3,14 @@ syntax = "proto3";
 package engagement.v1;
 
 service EngagementService {
-    // Чтение: один объект
     rpc GetVotes (GetVotesRequest) returns (GetVotesResponse);
     rpc GetRating (GetRatingRequest) returns (GetRatingResponse);
 
-    // Запись: задаём желаемое состояние, повтор запроса безопасен
     rpc SetVote (SetVoteRequest) returns (SetVoteResponse);
     rpc RemoveVote (RemoveVoteRequest) returns (RemoveVoteResponse);
     rpc SetRating (SetRatingRequest) returns (SetRatingResponse);
     rpc RemoveRating (RemoveRatingRequest) returns (RemoveRatingResponse);
 }
-
-// ---------- Общие типы ----------
 
 enum TargetType {
     TARGET_TYPE_UNSPECIFIED = 0;
@@ -60,8 +56,6 @@ message RatingSummary {
     optional RatingType my_rating = 5; // нет = не оценивал
 }
 
-// ---------- Голоса ----------
-
 message GetVotesRequest {
     Target target = 1;
     optional string user_id = 2; // нет = гость
@@ -89,8 +83,6 @@ message RemoveVoteRequest {
 message RemoveVoteResponse {
     VotesSummary votes = 1;
 }
-
-// ---------- Оценки ----------
 
 message GetRatingRequest {
     Target target = 1;
