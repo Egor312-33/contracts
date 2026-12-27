@@ -14,7 +14,6 @@ pub struct VotesSummary {
     pub likes_count: i64,
     #[prost(int64, tag = "2")]
     pub dislikes_count: i64,
-    /// нет = не голосовал
     #[prost(enumeration = "VoteType", optional, tag = "3")]
     pub my_vote: ::core::option::Option<i32>,
 }
@@ -29,16 +28,22 @@ pub struct RatingSummary {
     pub good_count: i64,
     #[prost(int64, tag = "4")]
     pub excellent_count: i64,
-    /// нет = не оценивал
     #[prost(enumeration = "RatingType", optional, tag = "5")]
     pub my_rating: ::core::option::Option<i32>,
+}
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TargetVotes {
+    #[prost(string, tag = "1")]
+    pub target_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub votes: ::core::option::Option<VotesSummary>,
 }
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetVotesRequest {
     #[prost(message, optional, tag = "1")]
     pub target: ::core::option::Option<Target>,
-    /// нет = гость
     #[prost(string, optional, tag = "2")]
     pub user_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -83,7 +88,6 @@ pub struct RemoveVoteResponse {
 pub struct GetRatingRequest {
     #[prost(message, optional, tag = "1")]
     pub target: ::core::option::Option<Target>,
-    /// нет = гость
     #[prost(string, optional, tag = "2")]
     pub user_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -122,6 +126,22 @@ pub struct RemoveRatingRequest {
 pub struct RemoveRatingResponse {
     #[prost(message, optional, tag = "1")]
     pub rating: ::core::option::Option<RatingSummary>,
+}
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BatchGetVotesRequest {
+    #[prost(enumeration = "TargetType", tag = "1")]
+    pub target_type: i32,
+    #[prost(string, repeated, tag = "2")]
+    pub target_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "3")]
+    pub user_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchGetVotesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub items: ::prost::alloc::vec::Vec<TargetVotes>,
 }
 #[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -325,7 +345,6 @@ pub mod engagement_service_client {
             self.inner = self.inner.max_encoding_message_size(limit);
             self
         }
-        /// Чтение: один объект
         pub async fn get_votes(
             &mut self,
             request: impl tonic::IntoRequest<super::GetVotesRequest>,
@@ -374,7 +393,32 @@ pub mod engagement_service_client {
                 .insert(GrpcMethod::new("engagement.v1.EngagementService", "GetRating"));
             self.inner.unary(req, path, codec).await
         }
-        /// Запись: задаём желаемое состояние, повтор запроса безопасен
+        pub async fn batch_get_votes(
+            &mut self,
+            request: impl tonic::IntoRequest<super::BatchGetVotesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::BatchGetVotesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/engagement.v1.EngagementService/BatchGetVotes",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("engagement.v1.EngagementService", "BatchGetVotes"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         pub async fn set_vote(
             &mut self,
             request: impl tonic::IntoRequest<super::SetVoteRequest>,
@@ -490,7 +534,6 @@ pub mod engagement_service_server {
     /// Generated trait containing gRPC methods that should be implemented for use with EngagementServiceServer.
     #[async_trait]
     pub trait EngagementService: std::marker::Send + std::marker::Sync + 'static {
-        /// Чтение: один объект
         async fn get_votes(
             &self,
             request: tonic::Request<super::GetVotesRequest>,
@@ -505,7 +548,13 @@ pub mod engagement_service_server {
             tonic::Response<super::GetRatingResponse>,
             tonic::Status,
         >;
-        /// Запись: задаём желаемое состояние, повтор запроса безопасен
+        async fn batch_get_votes(
+            &self,
+            request: tonic::Request<super::BatchGetVotesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::BatchGetVotesResponse>,
+            tonic::Status,
+        >;
         async fn set_vote(
             &self,
             request: tonic::Request<super::SetVoteRequest>,
@@ -683,6 +732,52 @@ pub mod engagement_service_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = GetRatingSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/engagement.v1.EngagementService/BatchGetVotes" => {
+                    #[allow(non_camel_case_types)]
+                    struct BatchGetVotesSvc<T: EngagementService>(pub Arc<T>);
+                    impl<
+                        T: EngagementService,
+                    > tonic::server::UnaryService<super::BatchGetVotesRequest>
+                    for BatchGetVotesSvc<T> {
+                        type Response = super::BatchGetVotesResponse;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::BatchGetVotesRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as EngagementService>::batch_get_votes(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = BatchGetVotesSvc(inner);
                         let codec = tonic_prost::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(

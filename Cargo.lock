@@ -628,7 +628,7 @@ dependencies = [
 
 [[package]]
 name = "trash-streamers-contracts"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "prost",
  "tonic",

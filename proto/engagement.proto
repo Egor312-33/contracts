@@ -5,6 +5,7 @@ package engagement.v1;
 service EngagementService {
     rpc GetVotes (GetVotesRequest) returns (GetVotesResponse);
     rpc GetRating (GetRatingRequest) returns (GetRatingResponse);
+    rpc BatchGetVotes (BatchGetVotesRequest) returns (BatchGetVotesResponse);
 
     rpc SetVote (SetVoteRequest) returns (SetVoteResponse);
     rpc RemoveVote (RemoveVoteRequest) returns (RemoveVoteResponse);
@@ -45,7 +46,7 @@ message Target {
 message VotesSummary {
     int64 likes_count = 1;
     int64 dislikes_count = 2;
-    optional VoteType my_vote = 3; // нет = не голосовал
+    optional VoteType my_vote = 3;
 }
 
 message RatingSummary {
@@ -53,12 +54,17 @@ message RatingSummary {
     int64 normal_count = 2;
     int64 good_count = 3;
     int64 excellent_count = 4;
-    optional RatingType my_rating = 5; // нет = не оценивал
+    optional RatingType my_rating = 5; 
+}
+
+message TargetVotes {
+    string target_id = 1;
+    VotesSummary votes = 2;
 }
 
 message GetVotesRequest {
     Target target = 1;
-    optional string user_id = 2; // нет = гость
+    optional string user_id = 2; 
 }
 
 message GetVotesResponse {
@@ -86,7 +92,7 @@ message RemoveVoteResponse {
 
 message GetRatingRequest {
     Target target = 1;
-    optional string user_id = 2; // нет = гость
+    optional string user_id = 2; 
 }
 
 message GetRatingResponse {
@@ -110,4 +116,14 @@ message RemoveRatingRequest {
 
 message RemoveRatingResponse {
     RatingSummary rating = 1;
+}
+
+message BatchGetVotesRequest {
+    TargetType target_type = 1;      
+    repeated string target_ids = 2;  
+    optional string user_id = 3;     
+}
+
+message BatchGetVotesResponse {
+    repeated TargetVotes items = 1;
 }

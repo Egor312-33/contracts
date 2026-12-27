@@ -80,7 +80,6 @@ export interface Target {
 export interface VotesSummary {
   likesCount: number;
   dislikesCount: number;
-  /** нет = не голосовал */
   myVote?: VoteType | undefined;
 }
 
@@ -89,15 +88,16 @@ export interface RatingSummary {
   normalCount: number;
   goodCount: number;
   excellentCount: number;
-  /** нет = не оценивал */
   myRating?: RatingType | undefined;
 }
 
+export interface TargetVotes {
+  targetId: string;
+  votes: VotesSummary | undefined;
+}
+
 export interface GetVotesRequest {
-  target:
-    | Target
-    | undefined;
-  /** нет = гость */
+  target: Target | undefined;
   userId?: string | undefined;
 }
 
@@ -125,10 +125,7 @@ export interface RemoveVoteResponse {
 }
 
 export interface GetRatingRequest {
-  target:
-    | Target
-    | undefined;
-  /** нет = гость */
+  target: Target | undefined;
   userId?: string | undefined;
 }
 
@@ -155,6 +152,16 @@ export interface RemoveRatingResponse {
   rating: RatingSummary | undefined;
 }
 
+export interface BatchGetVotesRequest {
+  targetType: TargetType;
+  targetIds: string[];
+  userId?: string | undefined;
+}
+
+export interface BatchGetVotesResponse {
+  items: TargetVotes[];
+}
+
 export const ENGAGEMENT_V1_PACKAGE_NAME = "engagement.v1";
 
 export const Target: MessageFns<Target, "engagement.v1.Target"> = { $type: "engagement.v1.Target" as const };
@@ -165,6 +172,10 @@ export const VotesSummary: MessageFns<VotesSummary, "engagement.v1.VotesSummary"
 
 export const RatingSummary: MessageFns<RatingSummary, "engagement.v1.RatingSummary"> = {
   $type: "engagement.v1.RatingSummary" as const,
+};
+
+export const TargetVotes: MessageFns<TargetVotes, "engagement.v1.TargetVotes"> = {
+  $type: "engagement.v1.TargetVotes" as const,
 };
 
 export const GetVotesRequest: MessageFns<GetVotesRequest, "engagement.v1.GetVotesRequest"> = {
@@ -215,14 +226,20 @@ export const RemoveRatingResponse: MessageFns<RemoveRatingResponse, "engagement.
   $type: "engagement.v1.RemoveRatingResponse" as const,
 };
 
-export interface EngagementServiceClient {
-  /** Чтение: один объект */
+export const BatchGetVotesRequest: MessageFns<BatchGetVotesRequest, "engagement.v1.BatchGetVotesRequest"> = {
+  $type: "engagement.v1.BatchGetVotesRequest" as const,
+};
 
+export const BatchGetVotesResponse: MessageFns<BatchGetVotesResponse, "engagement.v1.BatchGetVotesResponse"> = {
+  $type: "engagement.v1.BatchGetVotesResponse" as const,
+};
+
+export interface EngagementServiceClient {
   getVotes(request: GetVotesRequest): Observable<GetVotesResponse>;
 
   getRating(request: GetRatingRequest): Observable<GetRatingResponse>;
 
-  /** Запись: задаём желаемое состояние, повтор запроса безопасен */
+  batchGetVotes(request: BatchGetVotesRequest): Observable<BatchGetVotesResponse>;
 
   setVote(request: SetVoteRequest): Observable<SetVoteResponse>;
 
@@ -234,13 +251,13 @@ export interface EngagementServiceClient {
 }
 
 export interface EngagementServiceController {
-  /** Чтение: один объект */
-
   getVotes(request: GetVotesRequest): Promise<GetVotesResponse> | Observable<GetVotesResponse> | GetVotesResponse;
 
   getRating(request: GetRatingRequest): Promise<GetRatingResponse> | Observable<GetRatingResponse> | GetRatingResponse;
 
-  /** Запись: задаём желаемое состояние, повтор запроса безопасен */
+  batchGetVotes(
+    request: BatchGetVotesRequest,
+  ): Promise<BatchGetVotesResponse> | Observable<BatchGetVotesResponse> | BatchGetVotesResponse;
 
   setVote(request: SetVoteRequest): Promise<SetVoteResponse> | Observable<SetVoteResponse> | SetVoteResponse;
 
@@ -257,7 +274,15 @@ export interface EngagementServiceController {
 
 export function EngagementServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["getVotes", "getRating", "setVote", "removeVote", "setRating", "removeRating"];
+    const grpcMethods: string[] = [
+      "getVotes",
+      "getRating",
+      "batchGetVotes",
+      "setVote",
+      "removeVote",
+      "setRating",
+      "removeRating",
+    ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("EngagementService", method)(constructor.prototype[method], method, descriptor);
