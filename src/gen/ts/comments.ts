@@ -33,6 +33,7 @@ export interface GetCommentsRequest {
   userId: string;
   pageSize: number;
   pageToken: string;
+  parentId: string;
 }
 
 export interface GetCommentsResponse {
@@ -83,6 +84,7 @@ export interface Comment {
   parentId: string;
   isMine: boolean;
   createdAt: Date | undefined;
+  replyCount: number;
 }
 
 export const COMMENTS_V1_PACKAGE_NAME = "comments.v1";

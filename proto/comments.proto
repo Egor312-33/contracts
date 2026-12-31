@@ -22,6 +22,7 @@ message GetCommentsRequest {
 	string user_id = 3;
 	int32 page_size = 4;
 	string page_token = 5;
+	string parent_id = 6;
 }
 
 message GetCommentsResponse {
@@ -72,4 +73,5 @@ message Comment {
 	string parent_id = 4;
 	bool is_mine = 5;
 	google.protobuf.Timestamp created_at = 6;
+	int32 reply_count = 7;
 }
