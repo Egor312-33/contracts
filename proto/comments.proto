@@ -3,21 +3,15 @@ syntax = "proto3";
 package comments.v1;
 
 import "google/protobuf/timestamp.proto";
+import "common.proto";
 
 service CommentService {
 	rpc GetComments (GetCommentsRequest) returns (GetCommentsResponse);
 	rpc CreateComment (CreateCommentRequest) returns (Comment);
 	rpc DeleteComment (DeleteCommentRequest) returns (DeleteCommentResponse);
 }
-
-enum TargetType {
-	CMS_STREAMER_PHOTO = 0;
-	CMS_EPOCH_PHOTO = 1;
-	CMS_SQUAD_PHOTO = 2;
-}
-
 message GetCommentsRequest {
-	TargetType target_type = 1;
+	common.v1.EntityType target_type = 1;
 	string target_id = 2;
 	string user_id = 3;
 	int32 page_size = 4;
@@ -32,7 +26,7 @@ message GetCommentsResponse {
 
 message CreateCommentRequest {
 	string comment_id = 1;
-	TargetType target_type = 2;
+	common.v1.EntityType target_type = 2;
 	string target_id = 3;
 	string user_id = 4;
 	string text = 5;
@@ -41,7 +35,7 @@ message CreateCommentRequest {
 
 message DeleteCommentRequest {
 	string comment_id = 1;
-	TargetType target_type = 2;
+	common.v1.EntityType target_type = 2;
 	string user_id = 3;
 }
 
@@ -51,7 +45,7 @@ message DeleteCommentResponse {
 
 message CommentCreatedEvent {
 	string comment_id = 1;
-	TargetType target_type = 2;
+	common.v1.EntityType target_type = 2;
 	string target_id = 3;
 	string user_id = 4;
 	string text = 5;
@@ -61,7 +55,7 @@ message CommentCreatedEvent {
 
 message CommentDeletedEvent {
 	string comment_id = 1;
-	TargetType target_type = 2;
+	common.v1.EntityType target_type = 2;
 	string user_id = 3;
 	string target_id = 4;
 }

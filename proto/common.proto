@@ -5,3 +5,14 @@ package common.v1;
 message FieldMask {
   repeated string paths = 1;
 }
+
+enum EntityType {
+  ENTITY_TYPE_UNSPECIFIED = 0;
+  ENTITY_TYPE_ARTICLE = 1;
+  ENTITY_TYPE_VIDEO = 2;
+  ENTITY_TYPE_CMS_STREAMER_PHOTO = 3;
+  ENTITY_TYPE_CMS_EPOCH_PHOTO = 4;
+  ENTITY_TYPE_CMS_SQUAD_PHOTO = 5;
+  ENTITY_TYPE_STREAMER_PROFILE = 6;
+  ENTITY_TYPE_COMMENT = 7;
+}

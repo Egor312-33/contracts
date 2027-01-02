@@ -2,7 +2,7 @@
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Target {
-    #[prost(enumeration = "TargetType", tag = "1")]
+    #[prost(enumeration = "super::super::common::v1::EntityType", tag = "1")]
     pub r#type: i32,
     #[prost(string, tag = "2")]
     pub id: ::prost::alloc::string::String,
@@ -130,7 +130,7 @@ pub struct RemoveRatingResponse {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BatchGetVotesRequest {
-    #[prost(enumeration = "TargetType", tag = "1")]
+    #[prost(enumeration = "super::super::common::v1::EntityType", tag = "1")]
     pub target_type: i32,
     #[prost(string, repeated, tag = "2")]
     pub target_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
@@ -142,51 +142,6 @@ pub struct BatchGetVotesRequest {
 pub struct BatchGetVotesResponse {
     #[prost(message, repeated, tag = "1")]
     pub items: ::prost::alloc::vec::Vec<TargetVotes>,
-}
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum TargetType {
-    Unspecified = 0,
-    Article = 1,
-    Video = 2,
-    CmsStreamerPhoto = 3,
-    CmsEpochPhoto = 4,
-    CmsSquadPhoto = 5,
-    StreamerProfile = 6,
-    Comment = 7,
-}
-impl TargetType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "TARGET_TYPE_UNSPECIFIED",
-            Self::Article => "TARGET_TYPE_ARTICLE",
-            Self::Video => "TARGET_TYPE_VIDEO",
-            Self::CmsStreamerPhoto => "TARGET_TYPE_CMS_STREAMER_PHOTO",
-            Self::CmsEpochPhoto => "TARGET_TYPE_CMS_EPOCH_PHOTO",
-            Self::CmsSquadPhoto => "TARGET_TYPE_CMS_SQUAD_PHOTO",
-            Self::StreamerProfile => "TARGET_TYPE_STREAMER_PROFILE",
-            Self::Comment => "TARGET_TYPE_COMMENT",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "TARGET_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "TARGET_TYPE_ARTICLE" => Some(Self::Article),
-            "TARGET_TYPE_VIDEO" => Some(Self::Video),
-            "TARGET_TYPE_CMS_STREAMER_PHOTO" => Some(Self::CmsStreamerPhoto),
-            "TARGET_TYPE_CMS_EPOCH_PHOTO" => Some(Self::CmsEpochPhoto),
-            "TARGET_TYPE_CMS_SQUAD_PHOTO" => Some(Self::CmsSquadPhoto),
-            "TARGET_TYPE_STREAMER_PROFILE" => Some(Self::StreamerProfile),
-            "TARGET_TYPE_COMMENT" => Some(Self::Comment),
-            _ => None,
-        }
-    }
 }
 #[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]

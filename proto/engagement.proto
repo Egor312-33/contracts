@@ -1,5 +1,7 @@
 syntax = "proto3";
 
+import "common.proto";
+
 package engagement.v1;
 
 service EngagementService {
@@ -13,16 +15,6 @@ service EngagementService {
     rpc RemoveRating (RemoveRatingRequest) returns (RemoveRatingResponse);
 }
 
-enum TargetType {
-    TARGET_TYPE_UNSPECIFIED = 0;
-    TARGET_TYPE_ARTICLE = 1;
-    TARGET_TYPE_VIDEO = 2;
-    TARGET_TYPE_CMS_STREAMER_PHOTO = 3;
-    TARGET_TYPE_CMS_EPOCH_PHOTO = 4;
-    TARGET_TYPE_CMS_SQUAD_PHOTO = 5;
-    TARGET_TYPE_STREAMER_PROFILE = 6;
-    TARGET_TYPE_COMMENT = 7;
-}
 
 enum VoteType {
     VOTE_TYPE_UNSPECIFIED = 0;
@@ -39,7 +31,7 @@ enum RatingType {
 }
 
 message Target {
-    TargetType type = 1;
+    common.v1.EntityType type = 1;
     string id = 2;
 }
 
@@ -119,7 +111,7 @@ message RemoveRatingResponse {
 }
 
 message BatchGetVotesRequest {
-    TargetType target_type = 1;      
+    common.v1.EntityType target_type = 1;      
     repeated string target_ids = 2;  
     optional string user_id = 3;     
 }

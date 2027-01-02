@@ -1,11 +1,11 @@
 {
   "name": "@trash-streamers/contracts",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "generate": "protoc -I ./proto ./proto/*.proto --ts_proto_out=./src/gen/ts --ts_proto_opt=nestJs=true,package=omit,stringEnums=true,enumsAsLiterals=true,useDate=true,outputTypeAnnotations=static-only"
+    "generate": "protoc -I=./proto ./proto/*.proto --ts_proto_out=./src/gen/ts --ts_proto_opt=nestJs=true,package=omit,stringEnums=true,enumsAsLiterals=true,useDate=true,outputTypeAnnotations=static-only"
   },
   "files": [
     "dist",

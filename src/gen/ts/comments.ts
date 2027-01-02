@@ -8,27 +8,12 @@
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { wrappers } from "protobufjs";
 import { Observable } from "rxjs";
+import { EntityType } from "./common";
 
 export const protobufPackage = "comments.v1";
 
-export const TargetType = {
-  CMS_STREAMER_PHOTO: "CMS_STREAMER_PHOTO",
-  CMS_EPOCH_PHOTO: "CMS_EPOCH_PHOTO",
-  CMS_SQUAD_PHOTO: "CMS_SQUAD_PHOTO",
-  UNRECOGNIZED: "UNRECOGNIZED",
-} as const;
-
-export type TargetType = typeof TargetType[keyof typeof TargetType];
-
-export namespace TargetType {
-  export type CMS_STREAMER_PHOTO = typeof TargetType.CMS_STREAMER_PHOTO;
-  export type CMS_EPOCH_PHOTO = typeof TargetType.CMS_EPOCH_PHOTO;
-  export type CMS_SQUAD_PHOTO = typeof TargetType.CMS_SQUAD_PHOTO;
-  export type UNRECOGNIZED = typeof TargetType.UNRECOGNIZED;
-}
-
 export interface GetCommentsRequest {
-  targetType: TargetType;
+  targetType: EntityType;
   targetId: string;
   userId: string;
   pageSize: number;
@@ -43,7 +28,7 @@ export interface GetCommentsResponse {
 
 export interface CreateCommentRequest {
   commentId: string;
-  targetType: TargetType;
+  targetType: EntityType;
   targetId: string;
   userId: string;
   text: string;
@@ -52,7 +37,7 @@ export interface CreateCommentRequest {
 
 export interface DeleteCommentRequest {
   commentId: string;
-  targetType: TargetType;
+  targetType: EntityType;
   userId: string;
 }
 
@@ -62,7 +47,7 @@ export interface DeleteCommentResponse {
 
 export interface CommentCreatedEvent {
   commentId: string;
-  targetType: TargetType;
+  targetType: EntityType;
   targetId: string;
   userId: string;
   text: string;
@@ -72,7 +57,7 @@ export interface CommentCreatedEvent {
 
 export interface CommentDeletedEvent {
   commentId: string;
-  targetType: TargetType;
+  targetType: EntityType;
   userId: string;
   targetId: string;
 }

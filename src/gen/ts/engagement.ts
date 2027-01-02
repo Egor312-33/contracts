@@ -7,34 +7,9 @@
 /* eslint-disable */
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
+import { EntityType } from "./common";
 
 export const protobufPackage = "engagement.v1";
-
-export const TargetType = {
-  TARGET_TYPE_UNSPECIFIED: "TARGET_TYPE_UNSPECIFIED",
-  TARGET_TYPE_ARTICLE: "TARGET_TYPE_ARTICLE",
-  TARGET_TYPE_VIDEO: "TARGET_TYPE_VIDEO",
-  TARGET_TYPE_CMS_STREAMER_PHOTO: "TARGET_TYPE_CMS_STREAMER_PHOTO",
-  TARGET_TYPE_CMS_EPOCH_PHOTO: "TARGET_TYPE_CMS_EPOCH_PHOTO",
-  TARGET_TYPE_CMS_SQUAD_PHOTO: "TARGET_TYPE_CMS_SQUAD_PHOTO",
-  TARGET_TYPE_STREAMER_PROFILE: "TARGET_TYPE_STREAMER_PROFILE",
-  TARGET_TYPE_COMMENT: "TARGET_TYPE_COMMENT",
-  UNRECOGNIZED: "UNRECOGNIZED",
-} as const;
-
-export type TargetType = typeof TargetType[keyof typeof TargetType];
-
-export namespace TargetType {
-  export type TARGET_TYPE_UNSPECIFIED = typeof TargetType.TARGET_TYPE_UNSPECIFIED;
-  export type TARGET_TYPE_ARTICLE = typeof TargetType.TARGET_TYPE_ARTICLE;
-  export type TARGET_TYPE_VIDEO = typeof TargetType.TARGET_TYPE_VIDEO;
-  export type TARGET_TYPE_CMS_STREAMER_PHOTO = typeof TargetType.TARGET_TYPE_CMS_STREAMER_PHOTO;
-  export type TARGET_TYPE_CMS_EPOCH_PHOTO = typeof TargetType.TARGET_TYPE_CMS_EPOCH_PHOTO;
-  export type TARGET_TYPE_CMS_SQUAD_PHOTO = typeof TargetType.TARGET_TYPE_CMS_SQUAD_PHOTO;
-  export type TARGET_TYPE_STREAMER_PROFILE = typeof TargetType.TARGET_TYPE_STREAMER_PROFILE;
-  export type TARGET_TYPE_COMMENT = typeof TargetType.TARGET_TYPE_COMMENT;
-  export type UNRECOGNIZED = typeof TargetType.UNRECOGNIZED;
-}
 
 export const VoteType = {
   VOTE_TYPE_UNSPECIFIED: "VOTE_TYPE_UNSPECIFIED",
@@ -73,7 +48,7 @@ export namespace RatingType {
 }
 
 export interface Target {
-  type: TargetType;
+  type: EntityType;
   id: string;
 }
 
@@ -153,7 +128,7 @@ export interface RemoveRatingResponse {
 }
 
 export interface BatchGetVotesRequest {
-  targetType: TargetType;
+  targetType: EntityType;
   targetIds: string[];
   userId?: string | undefined;
 }
